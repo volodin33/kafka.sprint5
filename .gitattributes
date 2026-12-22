@@ -1,0 +1,5 @@
+*.bat text eol=crlf
+certs/** -text
+certs/**/*.cer text eol=lf
+certs/password text eol=lf
+certs/**/admin.properties text eol=lf

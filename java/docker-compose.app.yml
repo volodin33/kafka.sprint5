@@ -1,0 +1,18 @@
+name: sprint5-java
+services:
+  kafkaapp-java:
+    build: .
+    image: sprint5-kafkaapp-java:local
+    volumes:
+      - ../certs/producer/keystore.pfx:/certs/producer/keystore.pfx:ro
+      - ../certs/consumer/keystore.pfx:/certs/consumer/keystore.pfx:ro
+      - ../certs/truststore.pfx:/certs/truststore.pfx:ro
+      - ../certs/password:/certs/password:ro
+      - ./src/main/resources/appsettings.json:/app/appsettings.json:ro
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka-0:9092,kafka-1:9092,kafka-2:9092"
+
+networks:
+  default:
+    external: true
+    name: sprint5_default

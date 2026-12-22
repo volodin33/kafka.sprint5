@@ -1,0 +1,8 @@
+.env
+java/target/
+**/bin/
+**/obj/
+**/TestResults/
+.idea/
+.vs/
+*.user

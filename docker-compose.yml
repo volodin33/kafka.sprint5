@@ -1,0 +1,75 @@
+name: sprint5
+
+x-broker: &broker
+  image: apache/kafka:4.3.1
+  restart: unless-stopped
+  environment: &config
+    CLUSTER_ID: XcJrsm4IQRKzJb2UGjtS7g
+    # The image derives listeners from advertised endpoints unless explicitly set.
+    KAFKA_LISTENERS: SSL://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+    # The image uses this flag to load the TrustStore and its password.
+    KAFKA_SSL_CLIENT_AUTH: required
+    KAFKA_SSL_KEYSTORE_FILENAME: keystore.pfx
+    KAFKA_SSL_TRUSTSTORE_FILENAME: ../shared/truststore.pfx
+    KAFKA_SSL_KEY_CREDENTIALS: ../shared/password
+    KAFKA_SSL_KEYSTORE_CREDENTIALS: ../shared/password
+    KAFKA_SSL_TRUSTSTORE_CREDENTIALS: ../shared/password
+    KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+
+services:
+  kafka-0:
+    <<: *broker
+    hostname: kafka-0
+    ports: ["127.0.0.1:19094:9094"]
+    environment:
+      <<: *config
+      KAFKA_NODE_ID: 0
+      KAFKA_ADVERTISED_LISTENERS: SSL://kafka-0:9092,EXTERNAL://127.0.0.1:19094
+    volumes:
+      - kafka-0-data:/var/lib/kafka/data
+      - ./server.properties:/mnt/shared/config/server.properties:ro
+      - ./certs/kafka-0:/etc/kafka/secrets:ro
+      - ./certs/truststore.pfx:/etc/kafka/shared/truststore.pfx:ro
+      - ./certs/password:/etc/kafka/shared/password:ro
+
+  kafka-1:
+    <<: *broker
+    hostname: kafka-1
+    ports: ["127.0.0.1:19095:9094"]
+    environment:
+      <<: *config
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: SSL://kafka-1:9092,EXTERNAL://127.0.0.1:19095
+    volumes:
+      - kafka-1-data:/var/lib/kafka/data
+      - ./server.properties:/mnt/shared/config/server.properties:ro
+      - ./certs/kafka-1:/etc/kafka/secrets:ro
+      - ./certs/truststore.pfx:/etc/kafka/shared/truststore.pfx:ro
+      - ./certs/password:/etc/kafka/shared/password:ro
+
+  kafka-2:
+    <<: *broker
+    hostname: kafka-2
+    ports: ["127.0.0.1:19096:9094"]
+    environment:
+      <<: *config
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: SSL://kafka-2:9092,EXTERNAL://127.0.0.1:19096
+    volumes:
+      - kafka-2-data:/var/lib/kafka/data
+      - ./server.properties:/mnt/shared/config/server.properties:ro
+      - ./certs/kafka-2:/etc/kafka/secrets:ro
+      - ./certs/truststore.pfx:/etc/kafka/shared/truststore.pfx:ro
+      - ./certs/password:/etc/kafka/shared/password:ro
+
+  admin:
+    image: apache/kafka:4.3.1
+    profiles: [tools]
+    volumes:
+      - ./certs/admin:/admin:ro
+      - ./certs/truststore.pfx:/truststore.pfx:ro
+
+volumes:
+  kafka-0-data:
+  kafka-1-data:
+  kafka-2-data:

@@ -1,0 +1,19 @@
+name: sprint5-net
+services:
+  kafkaapp:
+    build: .
+    image: sprint5-kafkaapp:local
+    volumes:
+      - ../certs/producer:/certs/producer:ro
+      - ../certs/consumer:/certs/consumer:ro
+      - ../certs/ca.cer:/certs/ca.cer:ro
+      - ../certs/password:/certs/password:ro
+      - ./KafkaApp/appsettings.json:/app/appsettings.json:ro
+    environment:
+      Kafka__CertificatesPath: /certs
+      Kafka__BootstrapServers: "kafka-0:9092,kafka-1:9092,kafka-2:9092"
+
+networks:
+  default:
+    external: true
+    name: sprint5_default
